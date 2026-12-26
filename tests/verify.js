@@ -223,12 +223,22 @@ test('Cable snap & shadow collisions reduce integrity and respect invulnerabilit
 
 // --- Progress & Level Unlock Persistence ---
 test('Completing Level 1 unlocks Level 2 in localStorage', () => {
-  resetProgress();
-  let p = loadProgress();
-  assert(p.unlockedLevel === 1, 'Starts with only Level 1 unlocked');
-  p = saveLevelCompletion(1, { collected: 8, integrity: 90, time: 38.4 });
-  assert(p.unlockedLevel === 2, 'Level 2 should unlock after Level 1 completion');
-  assert(p.completedLevels[1].bestIntegrity === 90, 'Best integrity saved');
+  const key = 'skyWhaleIonTether.progress.v1';
+  const previous = window.localStorage.getItem(key);
+  try {
+    resetProgress();
+    let p = loadProgress();
+    assert(p.unlockedLevel === 1, 'Starts with only Level 1 unlocked');
+    p = saveLevelCompletion(1, { collected: 8, integrity: 90, time: 38.4 });
+    assert(p.unlockedLevel === 2, 'Level 2 should unlock after Level 1 completion');
+    assert(p.completedLevels[1].bestIntegrity === 90, 'Best integrity saved');
+  } finally {
+    if (previous === null) {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, previous);
+    }
+  }
 });
 
 // Render results
