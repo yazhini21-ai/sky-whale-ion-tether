@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sky-Whale Ion Tether — A 2D quadrupole winch-tether stealth game set in floating cloud docks." />
+  <title>Sky-Whale Ion Tether</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <main class="stage-wrapper" aria-label="Sky-Whale Ion Tether game area">
+      <div id="canvas-frame" class="canvas-frame">
+        <canvas
+          id="game-canvas"
+          width="1280"
+          height="720"
+          tabindex="0"
+          aria-label="Sky-Whale Ion Tether playfield"
+        ></canvas>
+
+        <!-- Active Gameplay HUD -->
+        <header id="hud" class="hud hidden" aria-live="polite">
+          <div class="hud-cluster hud-left">
+            <div class="hud-pill hud-level">
+              <span class="hud-label">DOCK</span>
+              <span id="hud-level-value" class="hud-value">L1</span>
+            </div>
+            <div class="hud-pill hud-ions">
+              <span class="hud-label">IONS</span>
+              <span id="hud-ions-value" class="hud-value">0 / 8</span>
+              <div class="mini-meter" aria-hidden="true">
+                <div id="hud-ions-bar" class="mini-meter-fill ion-fill"></div>
+              </div>
+            </div>
+            <div class="hud-pill hud-integrity">
+              <span class="hud-label">INTEGRITY</span>
+              <span id="hud-integrity-value" class="hud-value">100%</span>
+              <div class="mini-meter" aria-hidden="true">
+                <div id="hud-integrity-bar" class="mini-meter-fill integrity-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-center">
+            <div id="hud-objective" class="hud-objective">
+              Guide 8 ions to the Collection Dock
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-right">
+            <div class="hud-pill hud-field" id="hud-field-pill">
+              <span class="hud-label">FIELD</span>
+              <span id="hud-field-value" class="hud-value">α AXIAL</span>
+            </div>
+            <div class="hud-pill hud-tension">
+              <span class="hud-label">TENSION</span>
+              <span id="hud-tension-value" class="hud-value">42%</span>
+              <div class="mini-meter" aria-hidden="true">
+                <div id="hud-tension-bar" class="mini-meter-fill tension-fill"></div>
+              </div>
+            </div>
+            <div class="hud-actions">
+              <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute / Unmute (M)">
+                <span id="mute-icon" aria-hidden="true">🔊</span>
+              </button>
+              <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P / Esc)">
+                <span aria-hidden="true">❚❚</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Secondary Status Strip (Shadow / Node / Time) -->
+        <div id="status-strip" class="status-strip hidden">
+          <div id="shadow-badge" class="status-badge">
+            <span class="status-dot shadow-dot"></span>
+            <span id="shadow-badge-text">SHADOW STANDBY</span>
+          </div>
+          <div id="node-badge" class="status-badge hidden">
+            <span class="status-dot node-dot"></span>
+            <span id="node-badge-text">NO NODE</span>
+          </div>
+          <div id="time-badge" class="status-badge time-badge">
+            <span id="hud-time-value">0:00</span>
+          </div>
+        </div>
+
+        <!-- Guided Tutorial Banner (Level 1) -->
+        <aside id="tutorial-banner" class="tutorial-banner hidden" aria-live="polite">
+          <div class="tutorial-step-tag" id="tutorial-step-tag">STEP 1 / 4</div>
+          <div class="tutorial-body">
+            <strong id="tutorial-title">Move the Winch Assembly</strong>
+            <span id="tutorial-text">Use WASD or Arrow keys to glide along the cloud dock.</span>
+          </div>
+          <div class="tutorial-keys" id="tutorial-keys">WASD / ARROWS</div>
+        </aside>
+
+        <!-- Start Menu Overlay -->
+        <section id="screen-menu" class="overlay overlay-menu" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+          <div class="menu-card">
+            <div class="eyebrow">CLOUD DOCK STEALTH · QUADRUPOLE WINCH</div>
+            <h1 id="title-heading" class="game-title">Sky-Whale<br /><span>Ion Tether</span></h1>
+            <p class="subtitle">
+              Steer luminous ion streams through high-altitude conduits by alternating your four-pole field—while outmaneuvering your three-second shadow echo.
+            </p>
+            <div class="menu-actions">
+              <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+              <button id="btn-level-select" class="btn btn-secondary" type="button">Level Select</button>
+              <button id="btn-how-to-play" class="btn btn-secondary" type="button">How to Play</button>
+            </div>
+            <div class="menu-footer-row">
+              <button id="btn-menu-mute" class="text-toggle" type="button">Sound: ON</button>
+              <button id="btn-menu-motion" class="text-toggle" type="button">Motion: FULL</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- How to Play Modal -->
+        <section id="screen-howto" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-heading">
+          <div class="panel-card">
+            <h2 id="howto-heading">How to Play</h2>
+            <p class="panel-intro">
+              Pilot your brass four-pole winch hub beside the glass conduit tubes. Match your active field polarity to each tube segment to push ions smoothly toward the glowing Collection Dock.
+            </p>
+            <div class="controls-grid">
+              <div class="control-item"><kbd>WASD</kbd> / <kbd>Arrows</kbd><span>Move winch assembly</span></div>
+              <div class="control-item"><kbd>Space</kbd><span>Alternate field (α Cyan / β Amber)</span></div>
+              <div class="control-item"><kbd>Q</kbd> / <kbd>E</kbd><span>Shorten / Extend tether poles</span></div>
+              <div class="control-item"><kbd>Mouse</kbd><span>Aim field &amp; hover Field Nodes</span></div>
+              <div class="control-item"><kbd>Left Click</kbd><span>Activate selected Field Node</span></div>
+              <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause / Resume</span></div>
+              <div class="control-item"><kbd>R</kbd><span>Instant level restart</span></div>
+              <div class="control-item"><kbd>M</kbd><span>Toggle audio mute</span></div>
+            </div>
+            <div class="tips-row">
+              <div class="tip-chip cyan-chip"><strong>α AXIAL:</strong> Focuses &amp; accelerates along cyan horizontal lanes</div>
+              <div class="tip-chip amber-chip"><strong>β DEFLECT:</strong> Redirects ions around amber bends &amp; vertical shifts</div>
+              <div class="tip-chip violet-chip"><strong>SHADOW ECHO:</strong> Retraces your exact path 3.0s later—never cross it!</div>
+              <div class="tip-chip red-chip"><strong>CABLE SNAP:</strong> Amber/red pulse precedes each whip snap—clear the line!</div>
+            </div>
+            <div class="panel-actions">
+              <button id="btn-howto-back" class="btn btn-primary" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Select Modal -->
+        <section id="screen-levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levels-heading">
+          <div class="panel-card">
+            <h2 id="levels-heading">Select Cloud Dock</h2>
+            <div class="level-cards">
+              <article class="level-card" id="card-level-1">
+                <div class="level-badge">LEVEL 1</div>
+                <h3>Guided Starter Dock</h3>
+                <p>Calm high-altitude dock with one winding tube, short control prompts, and a delayed shadow introduction.</p>
+                <div class="level-meta" id="meta-level-1">Goal: 8 ions · Calm hazards</div>
+                <button id="btn-start-l1" class="btn btn-primary" type="button">Launch Dock 1</button>
+              </article>
+              <article class="level-card locked" id="card-level-2">
+                <div class="level-badge">LEVEL 2</div>
+                <h3>Multi-Node Sky Dock</h3>
+                <p>Complex multi-bend conduit with three Field Nodes, continuous 3s trailing shadow, and timed snapping cables.</p>
+                <div class="level-meta" id="meta-level-2">Locked — Complete Level 1 to unlock</div>
+                <button id="btn-start-l2" class="btn btn-primary" type="button" disabled>Locked</button>
+              </article>
+            </div>
+            <div class="panel-actions">
+              <button id="btn-levels-back" class="btn btn-secondary" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="screen-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+          <div class="panel-card compact-card">
+            <h2 id="pause-heading">Paused</h2>
+            <div class="controls-grid compact-grid">
+              <div class="control-item"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd><span>Move</span></div>
+              <div class="control-item"><kbd>Space</kbd><span>Alternate Field</span></div>
+              <div class="control-item"><kbd>Q</kbd> / <kbd>E</kbd><span>Tether Length</span></div>
+              <div class="control-item"><kbd>Click</kbd><span>Activate Node</span></div>
+              <div class="control-item"><kbd>P</kbd> / <kbd>Esc</kbd><span>Resume</span></div>
+              <div class="control-item"><kbd>R</kbd><span>Restart Dock</span></div>
+            </div>
+            <div class="panel-actions vertical-actions">
+              <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+              <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+              <button id="btn-pause-motion" class="btn btn-secondary" type="button">Reduced Motion: OFF</button>
+              <button id="btn-pause-menu" class="btn btn-ghost" type="button">Return to Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Complete Overlay -->
+        <section id="screen-level-complete" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-heading">
+          <div class="panel-card compact-card">
+            <div class="eyebrow success-eyebrow">DOCK SYNCHRONIZED</div>
+            <h2 id="complete-heading">Level 1 Complete!</h2>
+            <p id="complete-subtitle" class="panel-intro">
+              Ion stream secured. Level 2 — Multi-Node Sky Dock is now unlocked!
+            </p>
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">IONS</span>
+                <span id="complete-ions" class="stat-value">8 / 8</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">INTEGRITY</span>
+                <span id="complete-integrity" class="stat-value">100%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TIME</span>
+                <span id="complete-time" class="stat-value">0:42</span>
+              </div>
+            </div>
+            <div class="panel-actions vertical-actions">
+              <button id="btn-next-level" class="btn btn-primary" type="button">Play Level 2</button>
+              <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay Level</button>
+              <button id="btn-complete-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="screen-gameover" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+          <div class="panel-card compact-card">
+            <div class="eyebrow danger-eyebrow">INTEGRITY DEPLETED</div>
+            <h2 id="gameover-heading">Winch Offline</h2>
+            <p id="gameover-reason" class="panel-intro">
+              Your assembly absorbed too much interference. Realign and try again.
+            </p>
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">IONS</span>
+                <span id="gameover-ions" class="stat-value">0 / 8</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TIME</span>
+                <span id="gameover-time" class="stat-value">0:00</span>
+              </div>
+            </div>
+            <div class="panel-actions vertical-actions">
+              <button id="btn-retry" class="btn btn-primary" type="button">Restart Level</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Final Victory Overlay -->
+        <section id="screen-victory" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-heading">
+          <div class="panel-card compact-card">
+            <div class="eyebrow victory-eyebrow">ALL DOCKS HARMONIZED</div>
+            <h2 id="victory-heading">Sky-Whales Bound!</h2>
+            <p class="panel-intro">
+              You mastered both quadrupole cloud docks, guided every ion stream, and evaded your own temporal echo.
+            </p>
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">IONS</span>
+                <span id="victory-ions" class="stat-value">14 / 14</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">INTEGRITY</span>
+                <span id="victory-integrity" class="stat-value">100%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">TIME</span>
+                <span id="victory-time" class="stat-value">1:12</span>
+              </div>
+            </div>
+            <div class="panel-actions vertical-actions">
+              <button id="btn-victory-replay" class="btn btn-primary" type="button">Replay Dock 2</button>
+              <button id="btn-victory-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Compact Footer Bar for Keyboard Hint & Small Screens -->
+      <div class="below-hint" aria-hidden="true">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Space</kbd> Flip Field</span>
+        <span><kbd>Q</kbd>/<kbd>E</kbd> Tether</span>
+        <span><kbd>Click</kbd> Node</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
