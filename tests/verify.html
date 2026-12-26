@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky-Whale Ion Tether — Automated Logic Tests</title>
+  <style>
+    body {
+      font-family: Consolas, 'Segoe UI', monospace;
+      background: #0d1e2d;
+      color: #eaf4f8;
+      margin: 0;
+      padding: 24px;
+    }
+    h1 { color: #3cf0e0; margin: 0 0 8px; }
+    .summary {
+      margin: 12px 0 20px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      background: #173042;
+    }
+    .summary.pass { border-left: 4px solid #5ef2a8; color: #5ef2a8; }
+    .summary.fail { border-left: 4px solid #ff5868; color: #ff5868; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    li {
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #5ef2a8;
+    }
+    li.fail { border-left-color: #ff5868; color: #ffd4da; }
+  </style>
+</head>
+<body>
+  <h1>Sky-Whale Ion Tether — Module Verification Suite</h1>
+  <div id="summary" class="summary">Running tests…</div>
+  <ul id="results"></ul>
+  <script type="module" src="./verify.js"></script>
+</body>
+</html>
