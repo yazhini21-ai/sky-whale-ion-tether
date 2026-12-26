@@ -39,15 +39,19 @@ body {
 
 .app-shell {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 12px;
+  overflow-x: hidden;
 }
 
 .stage-wrapper {
   width: 100%;
+  min-width: 0;
   max-width: 1320px;
   display: flex;
   flex-direction: column;
@@ -58,8 +62,10 @@ body {
 .canvas-frame {
   position: relative;
   width: 100%;
+  min-width: 0;
   max-width: 1280px;
   aspect-ratio: 16 / 9;
+  container-type: size;
   border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--border-brass);
@@ -70,6 +76,7 @@ body {
 #game-canvas {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: 100%;
   cursor: crosshair;
   outline: none;
@@ -383,13 +390,32 @@ body {
 .menu-card,
 .panel-card {
   width: min(680px, 100%);
-  max-height: calc(100% - 12px);
+  max-height: calc(100% - 8px);
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 161, 86, 0.55) rgba(10, 24, 36, 0.45);
   background: var(--bg-panel);
   border: 1.5px solid var(--border-brass);
   border-radius: 18px;
-  padding: 28px 32px;
+  padding: clamp(14px, 3.2cqh, 28px) clamp(16px, 3.2cqw, 30px);
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 240, 200, 0.2);
+}
+
+.menu-card::-webkit-scrollbar,
+.panel-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-card::-webkit-scrollbar-track,
+.panel-card::-webkit-scrollbar-track {
+  background: rgba(10, 24, 36, 0.45);
+  border-radius: 999px;
+}
+
+.menu-card::-webkit-scrollbar-thumb,
+.panel-card::-webkit-scrollbar-thumb {
+  background: rgba(212, 161, 86, 0.6);
+  border-radius: 999px;
 }
 
 .menu-card {
@@ -398,7 +424,7 @@ body {
 }
 
 .compact-card {
-  width: min(470px, 100%);
+  width: min(490px, 100%);
   text-align: center;
 }
 
@@ -526,14 +552,81 @@ body {
 .panel-actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 .vertical-actions {
-  flex-direction: column;
-  max-width: 260px;
-  margin: 18px auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 100%;
+  margin: 14px auto 0;
+}
+
+.vertical-actions .btn-primary {
+  grid-column: 1 / -1;
+}
+
+@container (max-height: 460px) {
+  .overlay {
+    padding: 8px;
+  }
+
+  .panel-card,
+  .menu-card {
+    padding: 14px 18px;
+    border-radius: 14px;
+  }
+
+  .panel-card h2 {
+    font-size: 1.32rem;
+    margin-bottom: 6px;
+  }
+
+  .eyebrow {
+    margin-bottom: 5px;
+    font-size: 0.65rem;
+  }
+
+  .subtitle,
+  .panel-intro {
+    font-size: 0.84rem;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  .controls-grid {
+    gap: 5px 8px;
+    margin-bottom: 8px;
+  }
+
+  .control-item {
+    padding: 4px 8px;
+    font-size: 0.76rem;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    font-size: 0.86rem;
+  }
+
+  .stat-box {
+    padding: 6px 8px;
+  }
+
+  .stat-value {
+    font-size: 0.94rem;
+  }
+
+  .vertical-actions {
+    margin-top: 10px;
+  }
+
+  .panel-actions {
+    margin-top: 10px;
+  }
 }
 
 /* Controls Grid & Tips */
@@ -783,6 +876,28 @@ kbd {
   .below-hint {
     gap: 8px;
     font-size: 0.68rem;
+  }
+
+  .hud-left,
+  .hud-right {
+    gap: 4px;
+  }
+
+  .hud-level {
+    display: none;
+  }
+
+  .hud-pill {
+    padding: 3px 6px;
+    gap: 4px;
+  }
+
+  .hud-value {
+    font-size: 0.7rem;
+  }
+
+  .hud-label {
+    font-size: 0.54rem;
   }
 }
 
